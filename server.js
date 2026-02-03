@@ -1,19 +1,22 @@
-import { readFileSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import express from 'express';
 import cors from 'cors';
 
-// Load .env manually (dotenv v17 changed behavior)
+// Load .env manually if it exists (dotenv v17 changed behavior)
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const envFile = readFileSync(join(__dirname, '.env'), 'utf-8');
-for (const line of envFile.split('\n')) {
-  const match = line.match(/^([^=]+)=(.*)$/);
-  if (match) process.env[match[1].trim()] = match[2].trim();
+const envPath = join(__dirname, '.env');
+if (existsSync(envPath)) {
+  const envFile = readFileSync(envPath, 'utf-8');
+  for (const line of envFile.split('\n')) {
+    const match = line.match(/^([^=]+)=(.*)$/);
+    if (match) process.env[match[1].trim()] = match[2].trim();
+  }
 }
 
 const app = express();
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
 app.use(cors());
 app.use(express.json({ limit: '20mb' }));
