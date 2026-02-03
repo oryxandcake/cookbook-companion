@@ -3,12 +3,14 @@ import type { Recommendation } from '../types';
 interface ResultsScreenProps {
   preamble: string;
   recommendations: Recommendation[];
+  onTryAgain: () => void;
   onStartOver: () => void;
 }
 
 export function ResultsScreen({
   preamble,
   recommendations,
+  onTryAgain,
   onStartOver,
 }: ResultsScreenProps) {
   return (
@@ -53,9 +55,14 @@ export function ResultsScreen({
         ))}
       </div>
 
-      <button className="btn btn-primary btn-start-over" onClick={onStartOver}>
-        Start Over
-      </button>
+      <div className="results-actions">
+        <button className="btn btn-primary" onClick={onTryAgain}>
+          Something Else
+        </button>
+        <button className="btn btn-secondary" onClick={onStartOver}>
+          New Photo
+        </button>
+      </div>
     </div>
   );
 }

@@ -6,7 +6,8 @@ export async function getRecommendations(
   imageBase64: string,
   mode: 'surprise' | 'guided',
   preferences?: Preferences,
-  knownBooks?: string[]
+  knownBooks?: string[],
+  previousRecipes?: string[]
 ): Promise<ClaudeResponse> {
   const body: Record<string, unknown> = {
     mode,
@@ -19,6 +20,10 @@ export async function getRecommendations(
 
   if (knownBooks && knownBooks.length > 0) {
     body.knownBooks = knownBooks;
+  }
+
+  if (previousRecipes && previousRecipes.length > 0) {
+    body.previousRecipes = previousRecipes;
   }
 
   const response = await fetch(API_URL, {

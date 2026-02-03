@@ -136,7 +136,7 @@ app.use(express.static(join(__dirname, 'dist')));
 
 app.post('/api/recommend', async (req, res) => {
   try {
-    const { mode, imageBase64, preferences, knownBooks } = req.body;
+    const { mode, imageBase64, preferences, knownBooks, previousRecipes } = req.body;
 
     if (!imageBase64) {
       return res.status(400).json({ error: 'Missing image data' });
@@ -159,6 +159,10 @@ app.post('/api/recommend', async (req, res) => {
     }
     if (knownBooks && knownBooks.length > 0) {
       textContent.confirmed_books = knownBooks;
+    }
+    if (previousRecipes && previousRecipes.length > 0) {
+      textContent.already_suggested = previousRecipes;
+      textContent.instruction = 'The user wants DIFFERENT recipes. Do NOT recommend any of the recipes listed in already_suggested. Pick completely different ones.';
     }
 
     userContent.push({

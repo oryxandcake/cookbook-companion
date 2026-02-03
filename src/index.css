@@ -724,8 +724,32 @@ body {
   font-size: 1rem;
 }
 
-.btn-start-over {
-  margin-top: 8px;
+.results-actions {
+  display: flex;
+  gap: 12px;
+  max-width: 320px;
+  margin: 8px auto 0;
+}
+
+.results-actions .btn-primary {
+  flex: 1;
+  margin: 0;
+  padding: 16px 12px;
+  font-size: 1rem;
+}
+
+.results-actions .btn-secondary {
+  flex: 1;
+  margin: 0;
+  padding: 16px 12px;
+  font-size: 1rem;
+  background: var(--warm-100);
+  color: var(--warm-700);
+  border-radius: var(--radius-lg);
+}
+
+.results-actions .btn-secondary:active {
+  background: var(--warm-200);
 }
 
 /* ──── Error Toast ──── */

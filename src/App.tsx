@@ -11,6 +11,7 @@ interface AppState {
   imageData: string;
   results: ClaudeResponse | null;
   error: string;
+  previousRecipes: string[];
 }
 
 type Action =
@@ -18,6 +19,7 @@ type Action =
   | { type: 'SET_SCREEN'; screen: Screen }
   | { type: 'SET_ERROR'; error: string }
   | { type: 'RESULTS_LOADED'; results: ClaudeResponse }
+  | { type: 'TRY_AGAIN' }
   | { type: 'START_OVER' };
 
 const initialState: AppState = {
@@ -25,6 +27,7 @@ const initialState: AppState = {
   imageData: '',
   results: null,
   error: '',
+  previousRecipes: [],
 };
 
 function reducer(state: AppState, action: Action): AppState {
@@ -37,6 +40,18 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, error: action.error };
     case 'RESULTS_LOADED':
       return { ...state, results: action.results, screen: 'results' };
+    case 'TRY_AGAIN': {
+      const prevRecipes = state.results
+        ? state.results.recommendations.map(r => r.recipe_name)
+        : [];
+      return {
+        ...state,
+        screen: 'loading',
+        results: null,
+        error: '',
+        previousRecipes: [...state.previousRecipes, ...prevRecipes],
+      };
+    }
     case 'START_OVER':
       return { ...initialState };
     default:
@@ -46,7 +61,7 @@ function reducer(state: AppState, action: Action): AppState {
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, initialState);
-  const { screen, imageData, results, error } = state;
+  const { screen, imageData, results, error, previousRecipes } = state;
 
   // As soon as we have an image, fire the API call
   useEffect(() => {
@@ -55,7 +70,7 @@ export default function App() {
     let cancelled = false;
     const base64 = imageData.split(',')[1];
 
-    getRecommendations(base64, 'surprise')
+    getRecommendations(base64, 'surprise', undefined, undefined, previousRecipes)
       .then((result) => {
         if (!cancelled) dispatch({ type: 'RESULTS_LOADED', results: result });
       })
@@ -67,7 +82,7 @@ export default function App() {
       });
 
     return () => { cancelled = true; };
-  }, [screen, imageData]);
+  }, [screen, imageData, previousRecipes]);
 
   return (
     <ErrorBoundary onReset={() => dispatch({ type: 'START_OVER' })}>
@@ -89,6 +104,7 @@ export default function App() {
           <ResultsScreen
             preamble={results.preamble}
             recommendations={results.recommendations}
+            onTryAgain={() => dispatch({ type: 'TRY_AGAIN' })}
             onStartOver={() => dispatch({ type: 'START_OVER' })}
           />
         )}
